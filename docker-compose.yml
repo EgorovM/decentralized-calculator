@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+  orchestrator:
+    build:
+      context: ./orchestrator
+      dockerfile: Dockerfile
+    container_name: calculator-orchestrator
+    ports:
+      - "8000:8000"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - LOG_LEVEL=INFO
+    networks:
+      - calculator-network
+    restart: unless-stopped
+
+  node1:
+    build:
+      context: ./node
+      dockerfile: Dockerfile
+    container_name: calculator-node-1
+    ports:
+      - "8002:8002"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8002
+      - ORCHESTRATOR_WS_URL=ws://orchestrator:8000/ws
+      - NODE_ID=node-1
+      - LOG_LEVEL=INFO
+    networks:
+      - calculator-network
+    depends_on:
+      - orchestrator
+    restart: unless-stopped
+
+  node2:
+    build:
+      context: ./node
+      dockerfile: Dockerfile
+    container_name: calculator-node-2
+    ports:
+      - "8003:8002"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8002
+      - ORCHESTRATOR_WS_URL=ws://orchestrator:8000/ws
+      - NODE_ID=node-2
+      - LOG_LEVEL=INFO
+    networks:
+      - calculator-network
+    depends_on:
+      - orchestrator
+    restart: unless-stopped
+
+  node3:
+    build:
+      context: ./node
+      dockerfile: Dockerfile
+    container_name: calculator-node-3
+    ports:
+      - "8004:8002"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8002
+      - ORCHESTRATOR_WS_URL=ws://orchestrator:8000/ws
+      - NODE_ID=node-3
+      - LOG_LEVEL=INFO
+    networks:
+      - calculator-network
+    depends_on:
+      - orchestrator
+    restart: unless-stopped
+
+networks:
+  calculator-network:
+    driver: bridge
+
